@@ -18,8 +18,8 @@ The application had no chat route or chat interface.
 
 - Added an authenticated `/chat` page and send/clear message routes.
 - Built the chat page with the existing `<x-admin::layouts>` layout, an admin Blade component, and a registered Vue component. Following `resources/views/admin/test.blade.php`, the chat's Vue template and `app.component(...)` registration are inline in `resources/views/chat/index.blade.php`; the chatbot styles use inline Tailwind utility classes in the Blade template.
-- Added a responsive chat interface with suggested prompts, a typing indicator, and a new-chat button.
-- Kept the latest 12 messages (six exchanges) in the signed-in session.
+- Added a responsive chat interface with suggested prompts, a typing indicator, a new-chat button, and a sidebar history list for reopening saved conversations.
+- Saved conversations in the signed-in session (up to 100 messages each); the latest 12 messages are sent as context to Gemini. Starting a new chat keeps earlier conversations in the sidebar.
 - Limited messages to 4,000 characters and send requests to 20 per minute.
 - Added safe error handling so provider details and credentials are not returned to the browser.
 - Added a link to the chatbot from the welcome page.

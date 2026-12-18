@@ -8,6 +8,7 @@ use Laravel\Ai\Exceptions\ProviderOverloadedException;
 use Laravel\Ai\Streaming\Events\TextDelta;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 use Throwable;
@@ -15,11 +16,30 @@ use Throwable;
 class ChatController extends Controller
 {
     private const SESSION_KEY = 'gemini_chat_history';
+    private const CONVERSATIONS_KEY = 'gemini_chat_conversations';
+    private const ACTIVE_CONVERSATION_KEY = 'gemini_active_conversation';
 
     public function index(Request $request): View
     {
+        $session = $request->session();
+        $conversations = $session->get(self::CONVERSATIONS_KEY, []);
+        $activeId = $session->get(self::ACTIVE_CONVERSATION_KEY);
+
+        if (! $activeId) {
+            $legacyMessages = $session->get(self::SESSION_KEY, []);
+            $activeId = (string) Str::uuid();
+            $session->put(self::ACTIVE_CONVERSATION_KEY, $activeId);
+
+            if ($legacyMessages !== []) {
+                $conversations[$activeId] = $this->makeConversation($legacyMessages);
+                $session->put(self::CONVERSATIONS_KEY, $conversations);
+            }
+        }
+
         return view('chat.index', [
-            'messages' => $request->session()->get(self::SESSION_KEY, []),
+            'messages' => $conversations[$activeId]['messages'] ?? $session->get(self::SESSION_KEY, []),
+            'conversations' => $this->conversationList($conversations),
+            'activeConversationId' => $activeId,
         ]);
     }
 
@@ -29,7 +49,11 @@ class ChatController extends Controller
             'message' => ['required', 'string', 'max:4000'],
         ]);
 
-        $history = array_slice($request->session()->get(self::SESSION_KEY, []), -12);
+        $session = $request->session();
+        $conversations = $session->get(self::CONVERSATIONS_KEY, []);
+        $activeId = $session->get(self::ACTIVE_CONVERSATION_KEY, (string) Str::uuid());
+        $messages = $conversations[$activeId]['messages'] ?? $session->get(self::SESSION_KEY, []);
+        $history = array_slice($messages, -12);
 
         try {
             $stream = (new GeminiAssistant($history))->stream($validated['message'], timeout: 30);
@@ -53,9 +77,7 @@ class ChatController extends Controller
             ], 503);
         }
 
-        $session = $request->session();
-
-        return response()->stream(function () use ($stream, $history, $validated, $session): \Generator {
+        return response()->stream(function () use ($stream, $messages, $conversations, $activeId, $validated, $session): \Generator {
             $reply = '';
 
             try {
@@ -67,13 +89,19 @@ class ChatController extends Controller
                     }
                 }
 
-                $history[] = ['role' => 'user', 'content' => $validated['message']];
-                $history[] = ['role' => 'assistant', 'content' => $reply];
-
-                $session->put(self::SESSION_KEY, array_slice($history, -12));
+                $messages[] = ['role' => 'user', 'content' => $validated['message']];
+                $messages[] = ['role' => 'assistant', 'content' => $reply];
+                $conversations[$activeId] = $this->makeConversation($messages, $conversations[$activeId]['title'] ?? null);
+                $session->put(self::CONVERSATIONS_KEY, $conversations);
+                $session->put(self::ACTIVE_CONVERSATION_KEY, $activeId);
+                $session->put(self::SESSION_KEY, $messages);
                 $session->save();
 
-                yield $this->streamEvent('done', ['done' => true]);
+                yield $this->streamEvent('done', [
+                    'done' => true,
+                    'active_id' => $activeId,
+                    'conversations' => $this->conversationList($conversations),
+                ]);
             } catch (ProviderOverloadedException $exception) {
                 report($exception);
 
@@ -102,9 +130,64 @@ class ChatController extends Controller
 
     public function clear(Request $request): JsonResponse
     {
+        $request->session()->put(self::ACTIVE_CONVERSATION_KEY, (string) Str::uuid());
         $request->session()->forget(self::SESSION_KEY);
 
-        return response()->json(['cleared' => true]);
+        return response()->json([
+            'cleared' => true,
+            'active_id' => $request->session()->get(self::ACTIVE_CONVERSATION_KEY),
+            'conversations' => $this->conversationList($request->session()->get(self::CONVERSATIONS_KEY, [])),
+        ]);
+    }
+
+    public function select(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'conversation_id' => ['required', 'string'],
+        ]);
+        $conversations = $request->session()->get(self::CONVERSATIONS_KEY, []);
+        $conversationId = $validated['conversation_id'];
+
+        if (! isset($conversations[$conversationId])) {
+            return response()->json(['message' => 'That chat could not be found.'], 404);
+        }
+
+        $messages = $conversations[$conversationId]['messages'];
+        $request->session()->put(self::ACTIVE_CONVERSATION_KEY, $conversationId);
+        $request->session()->put(self::SESSION_KEY, $messages);
+
+        return response()->json([
+            'messages' => $messages,
+            'conversations' => $this->conversationList($conversations),
+        ]);
+    }
+
+    private function makeConversation(array $messages, ?string $title = null): array
+    {
+        $firstUserMessage = collect($messages)->firstWhere('role', 'user')['content'] ?? 'New chat';
+
+        return [
+            'title' => $title ?: Str::limit(trim($firstUserMessage), 48),
+            'messages' => array_slice($messages, -100),
+            'updated_at' => now()->timestamp,
+        ];
+    }
+
+    private function conversationList(array $conversations): array
+    {
+        $list = [];
+
+        foreach ($conversations as $id => $conversation) {
+            $list[] = [
+                'id' => (string) $id,
+                'title' => $conversation['title'] ?? 'New chat',
+                'updated_at' => $conversation['updated_at'] ?? 0,
+            ];
+        }
+
+        usort($list, fn (array $a, array $b): int => $b['updated_at'] <=> $a['updated_at']);
+
+        return $list;
     }
 
     private function streamEvent(string $event, array $data): string

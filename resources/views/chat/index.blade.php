@@ -5,8 +5,11 @@
 
     <x-admin::chatbot
         :messages="$messages"
+        :conversations="$conversations"
+        :active-conversation-id="$activeConversationId"
         :send-url="route('chat.send')"
         :clear-url="route('chat.clear')"
+        :select-url="route('chat.conversations.select')"
         :logout-url="route('logout')"
         :csrf-token="csrf_token()"
     />
@@ -26,6 +29,14 @@
                             <span class="text-lg">✳</span>
                             Gemini assistant
                         </a>
+                    </div>
+
+                    <div class="min-h-0 flex-1 overflow-y-auto">
+                        <div class="mb-2 text-[11px] font-bold uppercase tracking-[0.13em] text-[#879189]">Recent chats</div>
+                        <p v-if="conversations.length === 0" class="px-3 py-2 text-xs text-[#89928b]">Your saved chats will appear here.</p>
+                        <button v-for="conversation in conversations" :key="conversation.id" class="mb-1 block w-full truncate rounded-xl px-3 py-2 text-left text-xs text-[#4f5b52] transition hover:bg-[#eef2ed]" :class="{ 'bg-[#eaf0e8] font-semibold text-[#244b3b]': activeConversationId === conversation.id }" type="button" @click="openConversation(conversation.id)">
+                            @{{ conversation.title }}
+                        </button>
                     </div>
 
                     <div class="mt-auto rounded-2xl border border-[#e7ebe6] bg-white p-4 text-xs leading-relaxed text-[#68736b]">
@@ -64,7 +75,7 @@
 
                             <div v-for="(message, index) in messages" :key="index" class="flex w-full max-w-[760px] items-start gap-3 self-center" :class="{ 'justify-end': message.role === 'user' }">
                                 <span class="grid size-8 shrink-0 place-items-center rounded-full bg-[#eaf0e8] text-xs font-bold text-[#244b3b]" :class="{ 'order-2 bg-[#244b3b] text-white': message.role === 'user' }">@{{ message.role === 'user' ? 'Y' : 'S' }}</span>
-                                <div class="max-w-[min(680px,calc(100%_-_50px))] whitespace-pre-wrap break-words rounded-2xl border border-[#e8ece7] bg-white px-4 py-3 text-sm shadow-sm" :class="{ 'rounded-tr-sm border-[#eaf0e8] bg-[#eaf0e8]': message.role === 'user', 'border-[#f2d7cf] bg-[#fff6f3] text-[#8d4535]': message.error }">@{{ message.content }}</div>
+                                <div class="max-w-[min(680px,calc(100%_-_50px))] whitespace-pre-wrap break-words rounded-2xl border border-[#e8ece7] bg-white px-4 py-3 text-sm shadow-sm" :class="{ 'rounded-tr-sm border-[#eaf0e8] bg-[#eaf0e8]': message.role === 'user', 'border-[#f2d7cf] bg-[#fff6f3] text-[#8d4535]': message.error }" v-html="renderMessage(message.content)"></div>
                             </div>
 
                             <div v-if="busy && !streamingReply" class="flex w-full max-w-[760px] items-start gap-3 self-center">
@@ -93,15 +104,19 @@
 
                 props: {
                     initialHistory: { type: String, required: true },
+                    initialConversations: { type: String, required: true },
+                    initialConversationId: { type: String, required: true },
                     chatUrl: { type: String, required: true },
                     sendUrl: { type: String, required: true },
                     clearUrl: { type: String, required: true },
+                    selectUrl: { type: String, required: true },
                     logoutUrl: { type: String, required: true },
                     csrfToken: { type: String, required: true },
                 },
 
                 data() {
                     let messages = [];
+                    let conversations = [];
 
                     try {
                         const binary = atob(this.initialHistory);
@@ -111,8 +126,18 @@
                         messages = [];
                     }
 
+                    try {
+                        const binary = atob(this.initialConversations);
+                        const bytes = Uint8Array.from(binary, character => character.charCodeAt(0));
+                        conversations = JSON.parse(new TextDecoder().decode(bytes));
+                    } catch (error) {
+                        conversations = [];
+                    }
+
                     return {
                         messages,
+                        conversations,
+                        activeConversationId: this.initialConversationId,
                         draft: '',
                         busy: false,
                         streamingReply: false,
@@ -131,6 +156,42 @@
                 },
 
                 methods: {
+                    renderMessage(content) {
+                        const colorSpans = [];
+                        const rawText = String(content ?? '').replace(
+                            /<span\s+style=(['"])\s*color\s*:\s*(#[\da-f]{3,8}|[a-z]{1,20}|rgba?\([\d.,%\s]+\))\s*;?\s*\1\s*>([\s\S]*?)<\/span>/gi,
+                            (match, quote, color, text) => {
+                                const token = `\u0000CHAT_COLOR_${colorSpans.length}\u0000`;
+                                colorSpans.push({ token, color, text });
+                                return token;
+                            },
+                        );
+                        const escapeHtml = value => value.replace(/[&<>"']/g, character => ({
+                            '&': '&amp;',
+                            '<': '&lt;',
+                            '>': '&gt;',
+                            '"': '&quot;',
+                            "'": '&#39;',
+                        })[character]);
+                        const formatInline = value => escapeHtml(value)
+                            .replace(/\*\*(.+?)\*\*/g, '<strong class="font-bold">$1</strong>')
+                            .replace(/__(.+?)__/g, '<strong class="font-bold">$1</strong>')
+                            .replace(/\*([^*\n]+)\*/g, '<em>$1</em>')
+                            .replace(/`([^`\n]+)`/g, '<code class="rounded bg-[#f1f3f0] px-1 py-0.5 font-mono text-[0.9em]">$1</code>');
+
+                        let html = formatInline(rawText);
+
+                        colorSpans.forEach(({ token, color, text }) => {
+                            const safeColor = /^(#[\da-f]{3,8}|[a-z]{1,20}|rgba?\([\d.,%\s]+\))$/i.test(color)
+                                ? color
+                                : 'inherit';
+
+                            html = html.replace(escapeHtml(token), `<span style="color: ${safeColor}">${formatInline(text)}</span>`);
+                        });
+
+                        return html;
+                    },
+
                     scrollToBottom(smooth = true) {
                         this.$nextTick(() => {
                             const container = this.$refs.messages;
@@ -219,6 +280,9 @@
                                 if (eventName === 'delta') {
                                     assistantMessage.content += payload.delta || '';
                                     this.scrollToBottom();
+                                } else if (eventName === 'done') {
+                                    this.conversations = payload.conversations || this.conversations;
+                                    this.activeConversationId = payload.active_id || this.activeConversationId;
                                 } else if (eventName === 'error') {
                                     streamError = payload.message || 'Gemini could not complete the response.';
                                 }
@@ -289,8 +353,11 @@
                                 throw new Error('The chat could not be cleared. Please try again.');
                             }
 
+                            const data = await response.json();
+                            this.conversations = data.conversations || this.conversations;
                             this.messages = [];
                             this.draft = '';
+                            this.activeConversationId = data.active_id || '';
                             this.$nextTick(() => this.$refs.input?.focus());
                         } catch (error) {
                             this.messages.push({
@@ -298,6 +365,38 @@
                                 content: error.message,
                                 error: true,
                             });
+                        }
+                    },
+
+                    async openConversation(conversationId) {
+                        if (this.busy || conversationId === this.activeConversationId) {
+                            return;
+                        }
+
+                        try {
+                            const response = await fetch(this.selectUrl, {
+                                method: 'POST',
+                                headers: {
+                                    'Content-Type': 'application/json',
+                                    'Accept': 'application/json',
+                                    'X-CSRF-TOKEN': this.csrfToken,
+                                },
+                                body: JSON.stringify({ conversation_id: conversationId }),
+                            });
+
+                            const data = await response.json();
+
+                            if (!response.ok) {
+                                throw new Error(data.message || 'That chat could not be opened. Please try again.');
+                            }
+
+                            this.messages = data.messages || [];
+                            this.conversations = data.conversations || this.conversations;
+                            this.activeConversationId = conversationId;
+                            this.draft = '';
+                            this.scrollToBottom(false);
+                        } catch (error) {
+                            this.messages.push({ role: 'assistant', content: error.message, error: true });
                         }
                     },
                 },

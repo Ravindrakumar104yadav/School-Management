@@ -31,6 +31,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/chat', [ChatController::class, 'index'])->name('chat.index');
     Route::post('/chat/messages', [ChatController::class, 'send'])->middleware('throttle:20,1')->name('chat.send');
     Route::delete('/chat/messages', [ChatController::class, 'clear'])->name('chat.clear');
+    Route::post('/chat/conversations/select', [ChatController::class, 'select'])->name('chat.conversations.select');
 });
 
 Route::get('/admin/test', function () {
