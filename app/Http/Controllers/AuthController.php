@@ -19,7 +19,7 @@ class AuthController extends Controller
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255', 'unique:users'],
-            'password' => ['required', 'min:8', 'confirmed'],
+            'password' => ['required', 'string', 'min:12', 'confirmed'],
         ]);
 
         $user = User::create([
@@ -27,12 +27,13 @@ class AuthController extends Controller
             'email' => $validated['email'],
             'password' => Hash::make($validated['password']),
         ]);
+        $user->assignRole('Teacher');
 
         Auth::login($user);
 
         $request->session()->regenerate();
 
-        return redirect()->route('chat.index');
+        return redirect()->route('dashboard');
     }
 
     public function showLogin()
@@ -47,10 +48,10 @@ class AuthController extends Controller
             'password' => ['required'],
         ]);
 
-        if (Auth::attempt($credentials)) {
+        if (Auth::attempt($credentials + ['is_active' => true])) {
             $request->session()->regenerate();
 
-            return redirect()->route('chat.index');
+            return redirect()->route('dashboard');
         }
 
         return back()->withErrors([

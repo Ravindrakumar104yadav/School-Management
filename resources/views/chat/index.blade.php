@@ -16,30 +16,30 @@
 
     @pushOnce('scripts')
         <script type="text/x-template" id="v-chatbot-template">
-            <div class="grid min-h-screen grid-cols-[260px_minmax(0,1fr)] bg-[#f6f7f4] font-sans text-[15px] leading-[1.55] text-[#202821] max-[720px]:grid-cols-1">
-                <aside class="fixed inset-y-0 left-0 z-40 flex w-[260px] flex-col gap-10 border-r border-[#e7ebe6] bg-[#fbfcfa] px-6 py-7 max-[720px]:hidden">
-                    <div class="flex items-center gap-3 text-lg font-bold tracking-[-0.03em] text-[#244b3b]">
-                        <span class="grid size-9 place-items-center rounded-xl bg-[#244b3b] text-sm font-bold text-white">S</span>
+            <div class="grid min-h-screen grid-cols-[260px_minmax(0,1fr)] bg-gray-100 font-sans text-[15px] leading-[1.55] text-[#202821] max-[720px]:grid-cols-1">
+                <aside class="fixed inset-y-0 left-0 z-40 flex w-[260px] flex-col gap-10 border-r border-slate-800 bg-slate-900 px-6 py-7 max-[720px]:hidden">
+                    <div class="flex items-center gap-3 text-lg font-bold tracking-[-0.03em] text-white">
+                        <span class="grid size-9 place-items-center rounded-xl bg-indigo-600 text-sm font-bold text-white">S</span>
                         <span>SchoolDesk</span>
                     </div>
 
                     <div>
-                        <div class="mb-2 text-[11px] font-bold uppercase tracking-[0.13em] text-[#879189]">Workspace</div>
-                        <a class="flex items-center gap-3 rounded-xl bg-[#eaf0e8] px-3 py-3 text-sm font-semibold text-[#244b3b] no-underline" :href="chatUrl">
+                        <div class="mb-2 text-[11px] font-bold uppercase tracking-[0.13em] text-slate-400">Workspace</div>
+                        <a class="flex items-center gap-3 rounded-xl bg-indigo-600 px-3 py-3 text-sm font-semibold text-white no-underline" :href="chatUrl">
                             <span class="text-lg">✳</span>
                             Gemini assistant
                         </a>
                     </div>
 
                     <div class="min-h-0 flex-1 overflow-y-auto">
-                        <div class="mb-2 text-[11px] font-bold uppercase tracking-[0.13em] text-[#879189]">Recent chats</div>
-                        <p v-if="conversations.length === 0" class="px-3 py-2 text-xs text-[#89928b]">Your saved chats will appear here.</p>
-                        <button v-for="conversation in conversations" :key="conversation.id" class="mb-1 block w-full truncate rounded-xl px-3 py-2 text-left text-xs text-[#4f5b52] transition hover:bg-[#eef2ed]" :class="{ 'bg-[#eaf0e8] font-semibold text-[#244b3b]': activeConversationId === conversation.id }" type="button" @click="openConversation(conversation.id)">
+                        <div class="mb-2 text-[11px] font-bold uppercase tracking-[0.13em] text-slate-400">Recent chats</div>
+                        <p v-if="conversations.length === 0" class="px-3 py-2 text-xs text-slate-400">Your saved chats will appear here.</p>
+                        <button v-for="conversation in conversations" :key="conversation.id" class="mb-1 block w-full truncate rounded-xl px-3 py-2 text-left text-xs text-slate-300 transition hover:bg-slate-800 hover:text-white" :class="{ 'bg-indigo-600 font-semibold text-white': activeConversationId === conversation.id }" type="button" @click="openConversation(conversation.id)">
                             @{{ conversation.title }}
                         </button>
                     </div>
 
-                    <div class="mt-auto rounded-2xl border border-[#e7ebe6] bg-white p-4 text-xs leading-relaxed text-[#68736b]">
+                    <div class="mt-auto rounded-2xl border border-white bg-white p-4 text-xs leading-relaxed text-slate-600">
                         <strong>School assistant</strong>
                         Ask for guidance with school administration and this software. The assistant cannot see your school records.
                     </div>
@@ -47,7 +47,7 @@
 
                 <main class="col-start-2 flex min-h-screen min-w-0 flex-col max-[720px]:col-start-1">
                     <header class="sticky top-0 z-30 flex min-h-[76px] items-center justify-between gap-4 border-b border-[#e9ede8] bg-white px-[clamp(18px,4vw,58px)] shadow-sm max-[720px]:min-h-[64px] max-[720px]:gap-2 max-[720px]:px-4">
-                        <span class="mr-auto hidden font-bold text-[#244b3b] max-[720px]:inline">SchoolDesk</span>
+                        <span class="mr-auto hidden font-bold text-slate-950 max-[720px]:inline">SchoolDesk</span>
                         <div class="text-sm font-semibold">Gemini assistant</div>
                         <div class="flex items-center gap-3 max-[720px]:gap-2">
                             <span class="flex items-center gap-2 text-xs font-semibold text-[#52715d] max-[720px]:text-[0px]"><i class="size-2 rounded-full bg-[#59a875]"></i> Gemini</span>
@@ -62,7 +62,7 @@
                     <section class="flex min-h-0 flex-1 flex-col">
                         <div class="flex flex-1 flex-col gap-6 overflow-y-auto px-[clamp(18px,4vw,58px)] py-10 max-[720px]:px-4 max-[720px]:py-6" ref="messages" aria-live="polite">
                             <div v-if="messages.length === 0" class="m-auto w-full max-w-[680px] py-8 text-center">
-                                <div class="mx-auto mb-4 grid size-12 place-items-center rounded-2xl bg-[#eaf0e8] text-2xl text-[#244b3b]">✳</div>
+                                <div class="mx-auto mb-4 grid size-12 place-items-center rounded-2xl bg-indigo-50 text-2xl text-indigo-700">✳</div>
                                 <h1 class="mb-3 text-[clamp(28px,4vw,39px)] font-semibold leading-tight tracking-[-0.045em]">How can I help your school today?</h1>
                                 <p class="mx-auto mb-8 max-w-[560px] text-sm text-[#6f7971]">Ask a question about school administration or how to use the system. @{{ assistantIntro }}</p>
                                 <div class="grid grid-cols-2 gap-3 text-left max-[720px]:grid-cols-1">
@@ -74,13 +74,13 @@
                             </div>
 
                             <div v-for="(message, index) in messages" :key="index" class="flex w-full max-w-[760px] items-start gap-3 self-center" :class="{ 'justify-end': message.role === 'user' }">
-                                <span class="grid size-8 shrink-0 place-items-center rounded-full bg-[#eaf0e8] text-xs font-bold text-[#244b3b]" :class="{ 'order-2 bg-[#244b3b] text-white': message.role === 'user' }">@{{ message.role === 'user' ? 'Y' : 'S' }}</span>
-                                <div class="max-w-[min(680px,calc(100%_-_50px))] whitespace-pre-wrap break-words rounded-2xl border border-[#e8ece7] bg-white px-4 py-3 text-sm shadow-sm" :class="{ 'rounded-tr-sm border-[#eaf0e8] bg-[#eaf0e8]': message.role === 'user', 'border-[#f2d7cf] bg-[#fff6f3] text-[#8d4535]': message.error }" v-html="renderMessage(message.content)"></div>
+                                <span class="grid size-8 shrink-0 place-items-center rounded-full bg-indigo-50 text-xs font-bold text-indigo-700" :class="{ 'order-2 bg-indigo-600 text-white': message.role === 'user' }">@{{ message.role === 'user' ? 'Y' : 'S' }}</span>
+                                <div class="max-w-[min(680px,calc(100%_-_50px))] whitespace-pre-wrap break-words rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm shadow-sm" :class="{ 'rounded-tr-sm border-indigo-100 bg-indigo-50': message.role === 'user', 'border-red-200 bg-red-50 text-red-800': message.error }" v-html="renderMessage(message.content)"></div>
                             </div>
 
                             <div v-if="busy && !streamingReply" class="flex w-full max-w-[760px] items-start gap-3 self-center">
-                                <span class="grid size-8 shrink-0 place-items-center rounded-full bg-[#eaf0e8] text-xs font-bold text-[#244b3b]">S</span>
-                                <div class="rounded-2xl border border-[#e8ece7] bg-white px-4 py-3 shadow-sm">
+                                <span class="grid size-8 shrink-0 place-items-center rounded-full bg-indigo-50 text-xs font-bold text-indigo-700">S</span>
+                                <div class="rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-sm">
                                     <span class="flex items-center gap-1.5" aria-label="Gemini is typing"><i class="size-1.5 animate-pulse rounded-full bg-[#718476]"></i><i class="size-1.5 animate-pulse rounded-full bg-[#718476] [animation-delay:150ms]"></i><i class="size-1.5 animate-pulse rounded-full bg-[#718476] [animation-delay:300ms]"></i></span>
                                 </div>
                             </div>
@@ -89,7 +89,7 @@
                         <div class="border-t border-[#e9ede8] bg-white px-[clamp(18px,4vw,58px)] pt-4 pb-5 max-[720px]:px-4">
                             <form class="mx-auto flex w-full max-w-[760px] items-end gap-3 rounded-2xl border border-[#dfe5dd] bg-white p-2 shadow-sm focus-within:border-[#91a995] focus-within:shadow-md" @submit.prevent="sendMessage()">
                                 <textarea class="max-h-[150px] min-h-[42px] flex-1 resize-none border-0 bg-transparent px-3 py-2 text-sm leading-6 outline-none placeholder:text-[#98a19a] disabled:opacity-60" ref="input" v-model="draft" rows="1" maxlength="4000" placeholder="Message the school assistant…" aria-label="Your message" :disabled="busy" @input="resizeInput" @keydown.enter.exact.prevent="sendMessage()"></textarea>
-                                <button class="grid size-10 shrink-0 place-items-center rounded-xl bg-[#244b3b] text-xl text-white transition hover:bg-[#183a2b] disabled:cursor-not-allowed disabled:opacity-40" type="submit" aria-label="Send message" :disabled="busy || !draft.trim()">↑</button>
+                                <button class="grid size-10 shrink-0 place-items-center rounded-xl bg-indigo-600 text-xl text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-40" type="submit" aria-label="Send message" :disabled="busy || !draft.trim()">↑</button>
                             </form>
                             <p class="mx-auto mt-2 max-w-[760px] text-center text-[11px] text-[#89928b]">AI can make mistakes. Don’t include private student information.</p>
                         </div>

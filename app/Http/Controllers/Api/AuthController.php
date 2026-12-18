@@ -18,7 +18,7 @@ class AuthController extends Controller
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255', 'unique:users,email'],
-            'password' => ['required', 'string', 'min:8'],
+            'password' => ['required', 'string', 'min:12'],
         ]);
 
         $user = User::create([
@@ -26,6 +26,7 @@ class AuthController extends Controller
             'email' => $validated['email'],
             'password' => Hash::make($validated['password']),
         ]);
+        $user->assignRole('Teacher');
 
         // $token = $user->createToken('postman')->plainTextToken;
         $token = Auth::guard('api')->login($user);
@@ -46,7 +47,7 @@ class AuthController extends Controller
         ]);
 
         // $token = $user->createToken('postman')->plainTextToken;
-         if (! $token = Auth::guard('api')->attempt($validated)) {
+         if (! $token = Auth::guard('api')->attempt($validated + ['is_active' => true])) {
             return response()->json([
                 'message' => 'Invalid email or password',
             ], 401);
@@ -97,14 +98,12 @@ class AuthController extends Controller
     {
         
         $validate = $request->validate([
-            'file' => ['required', 'file', 'max:10240'],
+            'file' => ['required', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:10240'],
         ]);
 
         $file = $request->file('file');
 
-        $filename = $file->getClientOriginalName();
-        
-        $path = $file->storeAs('uploads', $filename, 'public');
+        $path = $file->store('uploads', 'public');
         
         return response()->json(
             [
