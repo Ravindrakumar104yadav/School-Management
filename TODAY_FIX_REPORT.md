@@ -17,7 +17,7 @@ The application had no chat route or chat interface.
 **Changes:**
 
 - Added an authenticated `/chat` page and send/clear message routes.
-- Built the chat page with the existing `<x-admin::layouts>` layout, an admin Blade component, and a registered Vue component. Following `resources/views/admin/test.blade.php`, the chat's Vue template and `app.component(...)` registration are inline in `resources/views/chat/index.blade.php`; styles live in `resources/css/app.css`.
+- Built the chat page with the existing `<x-admin::layouts>` layout, an admin Blade component, and a registered Vue component. Following `resources/views/admin/test.blade.php`, the chat's Vue template and `app.component(...)` registration are inline in `resources/views/chat/index.blade.php`; the chatbot styles use inline Tailwind utility classes in the Blade template.
 - Added a responsive chat interface with suggested prompts, a typing indicator, and a new-chat button.
 - Kept the latest 12 messages (six exchanges) in the signed-in session.
 - Limited messages to 4,000 characters and send requests to 20 per minute.

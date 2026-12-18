@@ -32,7 +32,7 @@ class AuthController extends Controller
 
         $request->session()->regenerate();
 
-        return redirect()->route('welcome');
+        return redirect()->route('chat.index');
     }
 
     public function showLogin()
@@ -50,7 +50,7 @@ class AuthController extends Controller
         if (Auth::attempt($credentials)) {
             $request->session()->regenerate();
 
-            return redirect()->route('chat');
+            return redirect()->route('chat.index');
         }
 
         return back()->withErrors([
