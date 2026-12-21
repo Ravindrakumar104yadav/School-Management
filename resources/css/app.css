@@ -1,4 +1,6 @@
 @import 'tailwindcss';
+@import 'datatables.net-dt/css/dataTables.dataTables.css';
+@import 'select2/dist/css/select2.css';
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
@@ -144,4 +146,124 @@
     .test-css {
         background: red !important;
     }
+}
+
+.dt-container .dt-search input,
+.dt-container .dt-length select {
+    min-height: 2.5rem;
+    border: 1px solid #cbd5e1;
+    border-radius: 0.75rem;
+    padding: 0.5rem 0.75rem;
+    color: #334155;
+    background-color: #fff;
+}
+
+.dt-container {
+    color: #475569;
+    font-size: 0.875rem;
+}
+
+div.dt-container div.dt-layout-row {
+    margin: 0;
+    padding: 0.875rem 1.25rem;
+}
+
+div.dt-container div.dt-layout-row:first-child {
+    border-bottom: 1px solid #e2e8f0;
+}
+
+div.dt-container div.dt-layout-row:last-child {
+    border-top: 1px solid #e2e8f0;
+}
+
+div.dt-container div.dt-layout-row div.dt-layout-cell {
+    gap: 0.5rem;
+}
+
+div.dt-container table.dataTable thead th {
+    padding: 0.85rem 1.25rem;
+    border-bottom: 1px solid #e2e8f0;
+    color: #475569;
+    background: #f8fafc;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+div.dt-container table.dataTable tbody td {
+    padding: 0.85rem 1.25rem;
+    border-bottom: 1px solid #f1f5f9;
+    color: #475569;
+}
+
+div.dt-container table.dataTable tbody tr:hover {
+    background: #f8fafc;
+}
+
+div.dt-container .dt-search input {
+    width: min(14rem, 45vw);
+    margin-left: 0.5rem;
+}
+
+div.dt-container .dt-paging .dt-paging-button.current,
+div.dt-container .dt-paging .dt-paging-button.current:hover {
+    border: 1px solid #c7d2fe;
+    border-radius: 0.625rem;
+    background: #eef2ff;
+    color: #4338ca !important;
+}
+
+div.dt-container .dt-paging .dt-paging-button:hover {
+    border-color: #c7d2fe;
+    border-radius: 0.625rem;
+    background: #eef2ff;
+    color: #4338ca !important;
+}
+
+.dt-container .dt-search input:focus,
+.dt-container .dt-length select:focus,
+.select2-container--default.select2-container--focus .select2-selection--single {
+    border-color: #6366f1;
+    outline: 2px solid rgb(99 102 241 / 20%);
+    outline-offset: 1px;
+}
+
+.select2-container {
+    display: block;
+    color: #334155;
+}
+
+.select2-container--default .select2-selection--single {
+    height: 2.625rem;
+    border: 1px solid #cbd5e1;
+    border-radius: 0.75rem;
+    background-color: #fff;
+}
+
+.select2-container--default .select2-selection--single .select2-selection__rendered {
+    padding: 0.45rem 2rem 0.45rem 0.75rem;
+    line-height: 1.625rem;
+}
+
+.select2-container--default .select2-selection--single .select2-selection__arrow {
+    top: 0.25rem;
+    right: 0.4rem;
+    height: 2rem;
+}
+
+.select2-dropdown {
+    overflow: hidden;
+    border-color: #cbd5e1;
+    border-radius: 0.75rem;
+    box-shadow: 0 10px 20px rgb(15 23 42 / 10%);
+}
+
+.select2-container--default .select2-search--dropdown .select2-search__field {
+    border-color: #cbd5e1;
+    border-radius: 0.5rem;
+}
+
+.select2-container--default .select2-results__option--highlighted.select2-results__option--selectable {
+    background-color: #4f46e5;
 }

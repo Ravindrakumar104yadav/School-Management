@@ -2,45 +2,25 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\DataTables\UsersDataTable;
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
-use Illuminate\Database\Eloquent\Builder;
 use Spatie\Permission\Models\Role;
 
 class UserController extends Controller
 {
-    public function index(Request $request): View
+    public function index(UsersDataTable $dataTable): View|JsonResponse
     {
         Gate::authorize('users.view');
 
-        $users = User::query()->with('roles')->orderBy('name');
-        $search = trim((string) $request->query('search'));
-        $role = $request->query('role');
-        $status = $request->query('status');
-
-        if ($search !== '') {
-            $users->where(fn (Builder $query) => $query
-                ->where('name', 'like', "%{$search}%")
-                ->orWhere('email', 'like', "%{$search}%"));
-        }
-
-        if (is_string($role) && $role !== '') {
-            $users->role($role);
-        }
-
-        if ($status === 'active' || $status === 'inactive') {
-            $users->where('is_active', $status === 'active');
-        }
-
-        return view('admin.users.index', [
-            'users' => $users->paginate(15)->withQueryString(),
+        return $dataTable->render('admin.users.index', [
             'roles' => Role::query()->where('guard_name', 'web')->orderBy('name')->get(),
-            'filters' => compact('search', 'role', 'status'),
         ]);
     }
 
