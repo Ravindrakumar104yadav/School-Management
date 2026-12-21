@@ -12,6 +12,28 @@
         'Segoe UI Symbol', 'Noto Color Emoji';
 }
 
+.admin-sidebar-navigation {
+    scrollbar-color: rgb(148 163 184 / 35%) transparent;
+    scrollbar-width: thin;
+}
+
+.admin-sidebar-navigation::-webkit-scrollbar {
+    width: 5px;
+}
+
+.admin-sidebar-navigation::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.admin-sidebar-navigation::-webkit-scrollbar-thumb {
+    border-radius: 9999px;
+    background: rgb(148 163 184 / 35%);
+}
+
+.admin-sidebar-navigation::-webkit-scrollbar-thumb:hover {
+    background: rgb(203 213 225 / 65%);
+}
+
 @layer components {
     .admin-sidebar {
         position: fixed;

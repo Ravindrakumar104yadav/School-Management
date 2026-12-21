@@ -26,10 +26,11 @@
         @can('users.view')<a href="{{ route('admin.users.index') }}" class="shrink-0 rounded-lg px-3 py-2 {{ request()->routeIs('admin.users.*') ? 'bg-indigo-600 text-white' : 'text-slate-700 hover:bg-indigo-50' }}">Users</a>@endcan
         @can('roles.view')<a href="{{ route('admin.roles.index') }}" class="shrink-0 rounded-lg px-3 py-2 {{ request()->routeIs('admin.roles.*') ? 'bg-indigo-600 text-white' : 'text-slate-700 hover:bg-indigo-50' }}">Roles</a>@endcan
         @can('school-settings.view')<a href="{{ route('admin.school-settings.edit') }}" class="shrink-0 rounded-lg px-3 py-2 {{ request()->routeIs('admin.school-settings.*') ? 'bg-indigo-600 text-white' : 'text-slate-700 hover:bg-indigo-50' }}">School</a>@endcan
+        @can('academic-sessions.view')<a href="{{ route('academic.sessions.index') }}" class="shrink-0 rounded-lg px-3 py-2 {{ request()->routeIs('academic.*') ? 'bg-indigo-600 text-white' : 'text-slate-700 hover:bg-indigo-50' }}">Academics</a>@endcan
         <a href="{{ route('profile.edit') }}" class="shrink-0 rounded-lg px-3 py-2 {{ request()->routeIs('profile.*') ? 'bg-indigo-600 text-white' : 'text-slate-700 hover:bg-indigo-50' }}">Profile</a>
     </nav>
-    <aside class="fixed inset-y-16 left-0 z-30 hidden w-64 flex-col border-r border-slate-800 bg-slate-900 px-4 py-6 md:flex">
-        <nav class="space-y-1 text-sm">
+    <aside class="fixed inset-y-16 left-0 z-30 hidden w-64 flex-col overflow-hidden border-r border-slate-800 bg-slate-900 px-4 py-6 md:flex">
+        <nav aria-label="Main navigation" class="admin-sidebar-navigation min-h-0 flex-1 space-y-1 overflow-y-auto overscroll-contain pr-1 text-sm">
             @can('dashboard.view')
                 <a href="{{ route('dashboard') }}" class="block rounded-xl px-3 py-2.5 font-medium {{ request()->routeIs('dashboard') ? 'bg-indigo-600 text-white' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">Dashboard</a>
             @endcan
@@ -42,12 +43,17 @@
             @can('school-settings.view')
                 <a href="{{ route('admin.school-settings.edit') }}" class="block rounded-xl px-3 py-2.5 font-medium {{ request()->routeIs('admin.school-settings.*') ? 'bg-indigo-600 text-white' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">School settings</a>
             @endcan
+            @can('academic-sessions.view')
+                <p class="px-3 pt-5 pb-1 text-[11px] font-bold uppercase tracking-wider text-slate-500">Academic management</p>
+                <a href="{{ route('academic.sessions.index') }}" class="block rounded-xl px-3 py-2 font-medium {{ request()->routeIs('academic.sessions.*') ? 'bg-indigo-600 text-white' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">Sessions</a>
+                <a href="{{ route('academic.classes.index') }}" class="block rounded-xl px-3 py-2 font-medium {{ request()->routeIs('academic.classes.*') ? 'bg-indigo-600 text-white' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">Classes & subjects</a>
+                <a href="{{ route('academic.sections.index') }}" class="block rounded-xl px-3 py-2 font-medium {{ request()->routeIs('academic.sections.*') ? 'bg-indigo-600 text-white' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">Sections</a>
+                <a href="{{ route('academic.subjects.index') }}" class="block rounded-xl px-3 py-2 font-medium {{ request()->routeIs('academic.subjects.*') ? 'bg-indigo-600 text-white' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">Subjects</a>
+                <a href="{{ route('academic.timetables.index') }}" class="block rounded-xl px-3 py-2 font-medium {{ request()->routeIs('academic.timetables.*') ? 'bg-indigo-600 text-white' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">Timetable</a>
+            @endcan
             <a href="{{ route('profile.edit') }}" class="block rounded-xl px-3 py-2.5 font-medium {{ request()->routeIs('profile.*') ? 'bg-indigo-600 text-white' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">My profile</a>
             <a href="{{ route('chat.index') }}" class="block rounded-xl px-3 py-2.5 font-medium {{ request()->routeIs('chat.*') ? 'bg-indigo-600 text-white' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">Gemini assistant</a>
         </nav>
-        <div class="mt-auto rounded-2xl border border-slate-700 bg-slate-800 p-4 text-xs leading-relaxed text-slate-200">
-            Configure your school and grant users only the access they need.
-        </div>
     </aside>
     <main class="min-h-screen px-4 pb-10 pt-32 md:ml-64 md:px-8 md:pt-20">
         <div class="mx-auto max-w-6xl">

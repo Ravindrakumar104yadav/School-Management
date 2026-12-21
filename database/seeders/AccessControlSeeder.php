@@ -25,6 +25,11 @@ class AccessControlSeeder extends Seeder
             'roles.delete',
             'school-settings.view',
             'school-settings.update',
+            'academic-sessions.view', 'academic-sessions.create', 'academic-sessions.update', 'academic-sessions.delete', 'academic-sessions.activate',
+            'classes.view', 'classes.create', 'classes.update', 'classes.delete',
+            'sections.view', 'sections.create', 'sections.update', 'sections.delete',
+            'subjects.view', 'subjects.create', 'subjects.update', 'subjects.delete',
+            'class-subjects.manage', 'timetables.view', 'timetables.create', 'timetables.update', 'timetables.delete',
         ];
 
         $permissions = collect($permissionNames)

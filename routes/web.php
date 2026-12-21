@@ -8,6 +8,12 @@ use App\Http\Controllers\Admin\ProfileController;
 use App\Http\Controllers\Admin\RoleController;
 use App\Http\Controllers\Admin\SchoolSettingsController;
 use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\Academic\AcademicSessionController;
+use App\Http\Controllers\Academic\SchoolClassController;
+use App\Http\Controllers\Academic\SectionController;
+use App\Http\Controllers\Academic\SubjectController;
+use App\Http\Controllers\Academic\ClassSubjectController;
+use App\Http\Controllers\Academic\TimetableController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -40,6 +46,18 @@ Route::middleware(['auth', 'active'])->group(function () {
     Route::resource('admin/roles', RoleController::class)->except('show')->names('admin.roles')->middleware('can:roles.view');
     Route::get('/admin/school-settings', [SchoolSettingsController::class, 'edit'])->middleware('can:school-settings.view')->name('admin.school-settings.edit');
     Route::put('/admin/school-settings', [SchoolSettingsController::class, 'update'])->middleware('can:school-settings.update')->name('admin.school-settings.update');
+
+    Route::prefix('academic')->name('academic.')->group(function (): void {
+        Route::patch('sessions/{session}/activate', [AcademicSessionController::class, 'activate'])->middleware('can:academic-sessions.activate')->name('sessions.activate');
+        Route::resource('sessions', AcademicSessionController::class)->except('show')->names('sessions')->middleware('can:academic-sessions.view');
+        Route::resource('classes', SchoolClassController::class)->except('show')->parameters(['classes' => 'schoolClass'])->names('classes')->middleware('can:classes.view');
+        Route::resource('sections', SectionController::class)->except('show')->names('sections')->middleware('can:sections.view');
+        Route::resource('subjects', SubjectController::class)->except('show')->names('subjects')->middleware('can:subjects.view');
+        Route::get('classes/{schoolClass}/subjects', [ClassSubjectController::class, 'edit'])->middleware('can:class-subjects.manage')->name('classes.subjects.edit');
+        Route::put('classes/{schoolClass}/subjects', [ClassSubjectController::class, 'update'])->middleware('can:class-subjects.manage')->name('classes.subjects.update');
+        Route::get('timetables/weekly', [TimetableController::class, 'weekly'])->middleware('can:timetables.view')->name('timetables.weekly');
+        Route::resource('timetables', TimetableController::class)->except('show')->names('timetables')->middleware('can:timetables.view');
+    });
 
     Route::get('/chat', [ChatController::class, 'index'])->name('chat.index');
     Route::post('/chat/messages', [ChatController::class, 'send'])->middleware('throttle:20,1')->name('chat.send');
