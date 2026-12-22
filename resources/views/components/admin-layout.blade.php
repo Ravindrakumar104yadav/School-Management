@@ -15,6 +15,7 @@
             <span class="grid size-9 place-items-center rounded-xl bg-indigo-600 text-white">S</span> SchoolDesk
         </a>
         <div class="flex items-center gap-4 text-sm">
+            @if($activeAcademicSession)<span class="hidden rounded-lg bg-indigo-50 px-3 py-2 font-medium text-indigo-800 sm:inline">Session {{ $activeAcademicSession->name }}</span>@endif
             <a href="{{ route('profile.edit') }}" class="font-medium text-slate-700 hover:text-indigo-700">{{ auth()->user()->name }}</a>
             <form method="POST" action="{{ route('logout') }}">@csrf
                 <button class="rounded-lg border border-slate-200 px-3 py-2 font-semibold hover:bg-slate-50">Log out</button>

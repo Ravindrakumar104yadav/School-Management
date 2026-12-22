@@ -87,7 +87,7 @@ class AcademicSessionController extends Controller
 
     private function validated(Request $request, ?AcademicSession $session = null): array
     {
-        return $request->validate(['name' => ['required', 'string', 'max:50', Rule::unique('academic_sessions', 'name')->ignore($session?->id)], 'start_date' => ['required', 'date'], 'end_date' => ['required', 'date', 'after_or_equal:start_date'], 'description' => ['nullable', 'string', 'max:2000'], 'is_active' => ['sometimes', 'boolean']]);
+        return $request->validate(['name' => ['required', 'string', 'max:50', Rule::unique('academic_sessions', 'name')->ignore($session?->id)], 'start_date' => ['required', 'date'], 'end_date' => ['required', 'date', 'after:start_date'], 'description' => ['nullable', 'string', 'max:2000'], 'is_active' => ['sometimes', 'boolean']]);
     }
 
     private function assertNoOverlap(array $data, ?AcademicSession $session = null): void

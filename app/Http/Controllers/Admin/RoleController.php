@@ -18,7 +18,7 @@ class RoleController extends Controller
         Gate::authorize('roles.view');
 
         return view('admin.roles.index', [
-            'roles' => Role::query()->where('guard_name', 'web')->withCount('users')->with('permissions')->orderBy('name')->get(),
+            'roles' => Role::query()->where('guard_name', 'web')->withCount(['users', 'permissions'])->orderBy('name')->get(),
         ]);
     }
 
@@ -37,7 +37,7 @@ class RoleController extends Controller
         Gate::authorize('roles.create');
         $validated = $this->validateRole($request);
         $role = Role::create(['name' => $validated['name'], 'guard_name' => 'web']);
-        $role->syncPermissions($validated['permissions'] ?? []);
+        $role->syncPermissions($this->permissionsFor($validated));
 
         return redirect()->route('admin.roles.index')->with('status', 'Role created.');
     }
@@ -62,7 +62,7 @@ class RoleController extends Controller
 
         $validated = $this->validateRole($request, $role);
         $role->update(['name' => $validated['name']]);
-        $role->syncPermissions($validated['permissions'] ?? []);
+        $role->syncPermissions($this->permissionsFor($validated));
 
         return redirect()->route('admin.roles.index')->with('status', 'Role updated.');
     }
@@ -84,8 +84,16 @@ class RoleController extends Controller
 
         return $request->validate([
             'name' => ['required', 'string', 'max:125', Rule::unique('roles')->where('guard_name', 'web')->ignore($role?->id)],
+            'permission_mode' => ['required', Rule::in(['all', 'custom'])],
             'permissions' => ['sometimes', 'array'],
             'permissions.*' => ['string', Rule::exists('permissions', 'name')->where('guard_name', 'web')],
         ]);
+    }
+
+    private function permissionsFor(array $validated): array
+    {
+        return ($validated['permission_mode'] ?? 'custom') === 'all'
+            ? Permission::query()->where('guard_name', 'web')->pluck('name')->all()
+            : ($validated['permissions'] ?? []);
     }
 }

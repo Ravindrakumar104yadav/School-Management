@@ -38,7 +38,7 @@ class TimetableController extends Controller
     {
         Gate::authorize('timetables.create');
 
-        return view('academic.timetables.form', ['slot' => new Timetable, 'sessions' => AcademicSession::orderByDesc('start_date')->get(), 'classes' => SchoolClass::where('is_active', true)->orderBy('sort_order')->get(), 'sections' => Section::where('is_active', true)->with('schoolClass')->get(), 'subjects' => Subject::where('is_active', true)->get(), 'assignments' => DB::table('class_subjects')->get()]);
+        return view('academic.timetables.form', ['slot' => new Timetable, 'sessions' => AcademicSession::where('is_active', true)->orderByDesc('start_date')->get(), 'classes' => SchoolClass::where('is_active', true)->orderBy('sort_order')->get(), 'sections' => Section::where('is_active', true)->with('schoolClass')->get(), 'subjects' => Subject::where('is_active', true)->get(), 'assignments' => DB::table('class_subjects')->get()]);
     }
 
     public function store(Request $r, TimetableService $s)
@@ -54,7 +54,7 @@ class TimetableController extends Controller
     {
         Gate::authorize('timetables.update');
 
-        return view('academic.timetables.form', ['slot' => $timetable, 'sessions' => AcademicSession::orderByDesc('start_date')->get(), 'classes' => SchoolClass::where('is_active', true)->orderBy('sort_order')->get(), 'sections' => Section::where('is_active', true)->with('schoolClass')->get(), 'subjects' => Subject::where('is_active', true)->get(), 'assignments' => DB::table('class_subjects')->get()]);
+        return view('academic.timetables.form', ['slot' => $timetable, 'sessions' => AcademicSession::where('is_active', true)->orWhereKey($timetable->academic_session_id)->orderByDesc('start_date')->get(), 'classes' => SchoolClass::where('is_active', true)->orWhereKey($timetable->class_id)->orderBy('sort_order')->get(), 'sections' => Section::where('is_active', true)->orWhereKey($timetable->section_id)->with('schoolClass')->get(), 'subjects' => Subject::where('is_active', true)->orWhereKey($timetable->subject_id)->get(), 'assignments' => DB::table('class_subjects')->get()]);
     }
 
     public function update(Request $r, Timetable $timetable, TimetableService $s)
@@ -76,7 +76,12 @@ class TimetableController extends Controller
     private function data(Request $r): array
     {
         $d = $r->validate(['academic_session_id' => ['required', 'exists:academic_sessions,id'], 'class_id' => ['required', 'exists:classes,id'], 'section_id' => ['required', 'exists:sections,id'], 'subject_id' => ['required', 'exists:subjects,id'], 'day_of_week' => ['required', 'integer', 'between:1,7'], 'start_time' => ['required', 'date_format:H:i'], 'end_time' => ['required', 'date_format:H:i', 'after:start_time'], 'room_number' => ['nullable', 'string', 'max:30'], 'notes' => ['nullable', 'string', 'max:2000']]);
-        validator($d, ['section_id' => [Rule::exists('sections', 'id')->where('class_id', $d['class_id'])], 'subject_id' => [Rule::exists('class_subjects', 'subject_id')->where('class_id', $d['class_id'])->where('academic_session_id', $d['academic_session_id'])]])->validate();
+        validator($d, [
+            'academic_session_id' => [Rule::exists('academic_sessions', 'id')->where('is_active', true)],
+            'class_id' => [Rule::exists('classes', 'id')->where('is_active', true)],
+            'section_id' => [Rule::exists('sections', 'id')->where('class_id', $d['class_id'])->where('is_active', true)],
+            'subject_id' => [Rule::exists('class_subjects', 'subject_id')->where('class_id', $d['class_id'])->where('academic_session_id', $d['academic_session_id']), Rule::exists('subjects', 'id')->where('is_active', true)],
+        ])->validate();
 
         return $d;
     }
