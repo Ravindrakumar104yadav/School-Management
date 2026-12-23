@@ -28,6 +28,13 @@
         @can('roles.view')<a href="{{ route('admin.roles.index') }}" class="shrink-0 rounded-lg px-3 py-2 {{ request()->routeIs('admin.roles.*') ? 'bg-indigo-600 text-white' : 'text-slate-700 hover:bg-indigo-50' }}">Roles</a>@endcan
         @can('school-settings.view')<a href="{{ route('admin.school-settings.edit') }}" class="shrink-0 rounded-lg px-3 py-2 {{ request()->routeIs('admin.school-settings.*') ? 'bg-indigo-600 text-white' : 'text-slate-700 hover:bg-indigo-50' }}">School</a>@endcan
         @can('academic-sessions.view')<a href="{{ route('academic.sessions.index') }}" class="shrink-0 rounded-lg px-3 py-2 {{ request()->routeIs('academic.*') ? 'bg-indigo-600 text-white' : 'text-slate-700 hover:bg-indigo-50' }}">Academics</a>@endcan
+        @canany(['teachers.view','staff.view','departments.view','staff-attendance.view','staff-leaves.view'])
+            @if(auth()->user()->can('teachers.view'))<a href="{{ route('staff-management.teachers.index') }}" class="shrink-0 rounded-lg px-3 py-2 {{ request()->routeIs('staff-management.*') ? 'bg-indigo-600 text-white' : 'text-slate-700 hover:bg-indigo-50' }}">Staff</a>
+            @elseif(auth()->user()->can('staff.view'))<a href="{{ route('staff-management.employees.index') }}" class="shrink-0 rounded-lg px-3 py-2 {{ request()->routeIs('staff-management.*') ? 'bg-indigo-600 text-white' : 'text-slate-700 hover:bg-indigo-50' }}">Staff</a>
+            @elseif(auth()->user()->can('departments.view'))<a href="{{ route('staff-management.departments.index') }}" class="shrink-0 rounded-lg px-3 py-2 {{ request()->routeIs('staff-management.*') ? 'bg-indigo-600 text-white' : 'text-slate-700 hover:bg-indigo-50' }}">Staff</a>
+            @elseif(auth()->user()->can('staff-attendance.view'))<a href="{{ route('staff-management.attendance.index') }}" class="shrink-0 rounded-lg px-3 py-2 {{ request()->routeIs('staff-management.*') ? 'bg-indigo-600 text-white' : 'text-slate-700 hover:bg-indigo-50' }}">Staff</a>
+            @else<a href="{{ route('staff-management.leaves.index') }}" class="shrink-0 rounded-lg px-3 py-2 {{ request()->routeIs('staff-management.*') ? 'bg-indigo-600 text-white' : 'text-slate-700 hover:bg-indigo-50' }}">Staff</a>@endif
+        @endcanany
         <a href="{{ route('profile.edit') }}" class="shrink-0 rounded-lg px-3 py-2 {{ request()->routeIs('profile.*') ? 'bg-indigo-600 text-white' : 'text-slate-700 hover:bg-indigo-50' }}">Profile</a>
     </nav>
     <aside class="fixed inset-y-16 left-0 z-30 hidden w-64 flex-col overflow-hidden border-r border-slate-800 bg-slate-900 px-4 py-6 md:flex">
@@ -52,6 +59,14 @@
                 <a href="{{ route('academic.subjects.index') }}" class="block rounded-xl px-3 py-2 font-medium {{ request()->routeIs('academic.subjects.*') ? 'bg-indigo-600 text-white' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">Subjects</a>
                 <a href="{{ route('academic.timetables.index') }}" class="block rounded-xl px-3 py-2 font-medium {{ request()->routeIs('academic.timetables.*') ? 'bg-indigo-600 text-white' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">Timetable</a>
             @endcan
+            @canany(['departments.view','teachers.view','staff.view','staff-attendance.view','staff-leaves.view'])
+                <p class="px-3 pt-5 pb-1 text-[11px] font-bold uppercase tracking-wider text-slate-500">Staff management</p>
+                @can('teachers.view')<a href="{{ route('staff-management.teachers.index') }}" class="block rounded-xl px-3 py-2 font-medium {{ request()->routeIs('staff-management.teachers.*') ? 'bg-indigo-600 text-white' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">Teachers</a>@endcan
+                @can('staff.view')<a href="{{ route('staff-management.employees.index') }}" class="block rounded-xl px-3 py-2 font-medium {{ request()->routeIs('staff-management.employees.*') ? 'bg-indigo-600 text-white' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">Employees</a>@endcan
+                @can('departments.view')<a href="{{ route('staff-management.departments.index') }}" class="block rounded-xl px-3 py-2 font-medium {{ request()->routeIs('staff-management.departments.*') ? 'bg-indigo-600 text-white' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">Departments</a>@endcan
+                @can('staff-attendance.view')<a href="{{ route('staff-management.attendance.index') }}" class="block rounded-xl px-3 py-2 font-medium {{ request()->routeIs('staff-management.attendance.*') ? 'bg-indigo-600 text-white' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">Attendance</a>@endcan
+                @can('staff-leaves.view')<a href="{{ route('staff-management.leaves.index') }}" class="block rounded-xl px-3 py-2 font-medium {{ request()->routeIs('staff-management.leaves.*') ? 'bg-indigo-600 text-white' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">Leave requests</a>@endcan
+            @endcanany
             <a href="{{ route('profile.edit') }}" class="block rounded-xl px-3 py-2.5 font-medium {{ request()->routeIs('profile.*') ? 'bg-indigo-600 text-white' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">My profile</a>
             <a href="{{ route('chat.index') }}" class="block rounded-xl px-3 py-2.5 font-medium {{ request()->routeIs('chat.*') ? 'bg-indigo-600 text-white' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">Gemini assistant</a>
         </nav>

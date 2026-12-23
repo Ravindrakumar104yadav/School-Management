@@ -14,6 +14,12 @@ use App\Http\Controllers\Academic\SectionController;
 use App\Http\Controllers\Academic\SubjectController;
 use App\Http\Controllers\Academic\ClassSubjectController;
 use App\Http\Controllers\Academic\TimetableController;
+use App\Http\Controllers\Staff\DepartmentController;
+use App\Http\Controllers\Staff\TeacherController;
+use App\Http\Controllers\Staff\StaffController;
+use App\Http\Controllers\Staff\TeacherSubjectController;
+use App\Http\Controllers\Staff\StaffAttendanceController;
+use App\Http\Controllers\Staff\StaffLeaveController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -57,6 +63,19 @@ Route::middleware(['auth', 'active'])->group(function () {
         Route::put('classes/{schoolClass}/subjects', [ClassSubjectController::class, 'update'])->middleware('can:class-subjects.manage')->name('classes.subjects.update');
         Route::get('timetables/weekly', [TimetableController::class, 'weekly'])->middleware('can:timetables.view')->name('timetables.weekly');
         Route::resource('timetables', TimetableController::class)->except('show')->names('timetables')->middleware('can:timetables.view');
+    });
+
+    Route::prefix('staff-management')->name('staff-management.')->group(function (): void {
+        Route::resource('departments', DepartmentController::class)->except('show')->middleware('can:departments.view');
+        Route::resource('teachers', TeacherController::class)->middleware('can:teachers.view');
+        Route::get('teachers/{teacher}/assignments', [TeacherSubjectController::class, 'edit'])->middleware('can:teacher-subjects.manage')->name('teachers.assignments.edit');
+        Route::put('teachers/{teacher}/assignments', [TeacherSubjectController::class, 'update'])->middleware('can:teacher-subjects.manage')->name('teachers.assignments.update');
+        Route::resource('employees', StaffController::class)->middleware('can:staff.view');
+        Route::resource('attendance', StaffAttendanceController::class)->only(['index','store','update','show'])->middleware('can:staff-attendance.view');
+        Route::resource('leaves', StaffLeaveController::class)->only(['index','create','store','show'])->parameters(['leaves' => 'leave'])->middleware('can:staff-leaves.view');
+        Route::patch('leaves/{leave}/approve', [StaffLeaveController::class, 'approve'])->middleware('can:staff-leaves.approve')->name('leaves.approve');
+        Route::patch('leaves/{leave}/reject', [StaffLeaveController::class, 'reject'])->middleware('can:staff-leaves.reject')->name('leaves.reject');
+        Route::patch('leaves/{leave}/cancel', [StaffLeaveController::class, 'cancel'])->middleware('can:staff-leaves.cancel')->name('leaves.cancel');
     });
 
     Route::get('/chat', [ChatController::class, 'index'])->name('chat.index');

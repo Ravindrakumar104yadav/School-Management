@@ -289,3 +289,33 @@ div.dt-container .dt-paging .dt-paging-button:hover {
 .select2-container--default .select2-results__option--highlighted.select2-results__option--selectable {
     background-color: #4f46e5;
 }
+
+.admin-form-control {
+    display: block;
+    width: 100%;
+    min-height: 2.75rem;
+    padding: 0.625rem 0.875rem;
+    border: 1px solid #cbd5e1;
+    border-radius: 0.75rem;
+    background: #fff;
+    color: #0f172a;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    box-shadow: 0 1px 2px rgb(15 23 42 / 5%);
+    transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.admin-form-control:hover {
+    border-color: #94a3b8;
+}
+
+.admin-form-control:focus {
+    border-color: #6366f1;
+    outline: none;
+    box-shadow: 0 0 0 3px rgb(99 102 241 / 16%);
+}
+
+textarea.admin-form-control {
+    min-height: 7rem;
+    resize: vertical;
+}

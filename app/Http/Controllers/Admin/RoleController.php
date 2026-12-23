@@ -84,7 +84,7 @@ class RoleController extends Controller
 
         return $request->validate([
             'name' => ['required', 'string', 'max:125', Rule::unique('roles')->where('guard_name', 'web')->ignore($role?->id)],
-            'permission_mode' => ['required', Rule::in(['all', 'custom'])],
+            'permission_mode' => ['sometimes', Rule::in(['all', 'custom'])],
             'permissions' => ['sometimes', 'array'],
             'permissions.*' => ['string', Rule::exists('permissions', 'name')->where('guard_name', 'web')],
         ]);
