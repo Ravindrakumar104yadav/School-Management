@@ -181,6 +181,7 @@
 }
 
 .dt-container {
+    max-width: 100%;
     color: #475569;
     font-size: 0.875rem;
 }

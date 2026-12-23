@@ -9,7 +9,7 @@
     <title>{{ $title }} · SchoolDesk</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="min-h-screen bg-gray-100 font-sans text-slate-800 antialiased">
+<body class="min-h-screen overflow-x-hidden bg-gray-100 font-sans text-slate-800 antialiased">
     <header class="fixed inset-x-0 top-0 z-40 flex h-16 items-center justify-between border-b border-slate-200 bg-white px-5 shadow-sm">
         <a href="{{ route('dashboard') }}" class="flex items-center gap-3 font-bold text-slate-950 no-underline">
             <span class="grid size-9 place-items-center rounded-xl bg-indigo-600 text-white">S</span> SchoolDesk
@@ -72,7 +72,7 @@
         </nav>
     </aside>
     <main class="min-h-screen px-4 pb-10 pt-32 md:ml-64 md:px-8 md:pt-20">
-        <div class="mx-auto max-w-6xl">
+        <div class="mx-auto min-w-0 max-w-6xl">
             @if (session('status'))
                 <div class="mb-5 rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm font-medium text-green-900" role="status">{{ session('status') }}</div>
             @endif
