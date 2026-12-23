@@ -20,6 +20,7 @@ use App\Http\Controllers\Staff\StaffController;
 use App\Http\Controllers\Staff\TeacherSubjectController;
 use App\Http\Controllers\Staff\StaffAttendanceController;
 use App\Http\Controllers\Staff\StaffLeaveController;
+use App\Http\Controllers\Student\StudentController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -77,6 +78,21 @@ Route::middleware(['auth', 'active'])->group(function () {
         Route::patch('leaves/{leave}/reject', [StaffLeaveController::class, 'reject'])->middleware('can:staff-leaves.reject')->name('leaves.reject');
         Route::patch('leaves/{leave}/cancel', [StaffLeaveController::class, 'cancel'])->middleware('can:staff-leaves.cancel')->name('leaves.cancel');
     });
+
+    Route::get('students', [StudentController::class, 'index'])->middleware('can:students.view')->name('students.index');
+    Route::get('students/create', [StudentController::class, 'create'])->middleware('can:students.create')->name('students.create');
+    Route::post('students', [StudentController::class, 'store'])->middleware('can:students.create')->name('students.store');
+    Route::get('students/{student}', [StudentController::class, 'show'])->middleware('can:students.view')->name('students.show');
+    Route::get('students/{student}/edit', [StudentController::class, 'edit'])->middleware('can:students.update')->name('students.edit');
+    Route::put('students/{student}', [StudentController::class, 'update'])->middleware('can:students.update')->name('students.update');
+    Route::patch('students/{student}', [StudentController::class, 'update'])->middleware('can:students.update');
+    Route::delete('students/{student}', [StudentController::class, 'destroy'])->middleware('can:students.delete')->name('students.destroy');
+    Route::post('students/{student}/enrollments', [StudentController::class, 'enroll'])->middleware('can:student-enrollments.manage')->name('students.enrollments.store');
+    Route::post('students/{student}/promotions', [StudentController::class, 'promote'])->middleware('can:student-promotions.manage')->name('students.promotions.store');
+    Route::get('students/{student}/promotions/preview', [StudentController::class, 'promotionPreview'])->middleware('can:student-promotions.manage')->name('students.promotions.preview');
+    Route::post('students/{student}/documents', [StudentController::class, 'uploadDocument'])->middleware('can:student-documents.manage')->name('students.documents.store');
+    Route::get('students/{student}/documents/{document}', [StudentController::class, 'downloadDocument'])->middleware('can:students.view')->name('students.documents.download');
+    Route::delete('students/{student}/documents/{document}', [StudentController::class, 'deleteDocument'])->middleware('can:student-documents.manage')->name('students.documents.destroy');
 
     Route::get('/chat', [ChatController::class, 'index'])->name('chat.index');
     Route::post('/chat/messages', [ChatController::class, 'send'])->middleware('throttle:20,1')->name('chat.send');

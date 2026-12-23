@@ -35,6 +35,7 @@ class AccessControlSeeder extends Seeder
             'staff.view', 'staff.create', 'staff.update', 'staff.delete',
             'staff-attendance.view', 'staff-attendance.create', 'staff-attendance.update',
             'staff-leaves.view', 'staff-leaves.create', 'staff-leaves.approve', 'staff-leaves.reject', 'staff-leaves.cancel',
+            'students.view', 'students.create', 'students.update', 'students.delete', 'student-documents.manage', 'student-enrollments.manage', 'student-promotions.manage',
         ];
 
         $permissions = collect($permissionNames)

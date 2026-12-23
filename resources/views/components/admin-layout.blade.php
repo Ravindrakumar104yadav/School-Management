@@ -35,6 +35,7 @@
             @elseif(auth()->user()->can('staff-attendance.view'))<a href="{{ route('staff-management.attendance.index') }}" class="shrink-0 rounded-lg px-3 py-2 {{ request()->routeIs('staff-management.*') ? 'bg-indigo-600 text-white' : 'text-slate-700 hover:bg-indigo-50' }}">Staff</a>
             @else<a href="{{ route('staff-management.leaves.index') }}" class="shrink-0 rounded-lg px-3 py-2 {{ request()->routeIs('staff-management.*') ? 'bg-indigo-600 text-white' : 'text-slate-700 hover:bg-indigo-50' }}">Staff</a>@endif
         @endcanany
+        @can('students.view')<a href="{{ route('students.index') }}" class="shrink-0 rounded-lg px-3 py-2 {{ request()->routeIs('students.*') ? 'bg-indigo-600 text-white' : 'text-slate-700 hover:bg-indigo-50' }}">Students</a>@endcan
         <a href="{{ route('profile.edit') }}" class="shrink-0 rounded-lg px-3 py-2 {{ request()->routeIs('profile.*') ? 'bg-indigo-600 text-white' : 'text-slate-700 hover:bg-indigo-50' }}">Profile</a>
     </nav>
     <aside class="fixed inset-y-16 left-0 z-30 hidden w-64 flex-col overflow-hidden border-r border-slate-800 bg-slate-900 px-4 py-6 md:flex">
@@ -67,6 +68,10 @@
                 @can('staff-attendance.view')<a href="{{ route('staff-management.attendance.index') }}" class="block rounded-xl px-3 py-2 font-medium {{ request()->routeIs('staff-management.attendance.*') ? 'bg-indigo-600 text-white' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">Attendance</a>@endcan
                 @can('staff-leaves.view')<a href="{{ route('staff-management.leaves.index') }}" class="block rounded-xl px-3 py-2 font-medium {{ request()->routeIs('staff-management.leaves.*') ? 'bg-indigo-600 text-white' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">Leave requests</a>@endcan
             @endcanany
+            @can('students.view')
+                <p class="px-3 pt-5 pb-1 text-[11px] font-bold uppercase tracking-wider text-slate-500">Student management</p>
+                <a href="{{ route('students.index') }}" class="block rounded-xl px-3 py-2 font-medium {{ request()->routeIs('students.*') ? 'bg-indigo-600 text-white' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">Students & admissions</a>
+            @endcan
             <a href="{{ route('profile.edit') }}" class="block rounded-xl px-3 py-2.5 font-medium {{ request()->routeIs('profile.*') ? 'bg-indigo-600 text-white' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">My profile</a>
             <a href="{{ route('chat.index') }}" class="block rounded-xl px-3 py-2.5 font-medium {{ request()->routeIs('chat.*') ? 'bg-indigo-600 text-white' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">Gemini assistant</a>
         </nav>
